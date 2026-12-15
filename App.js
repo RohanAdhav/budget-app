@@ -168,6 +168,7 @@ export default function App() {
                   title: title,
                   amount: Number(amount),
                   type: type,
+                  date: new Date().toLocaleDateString(),
                 },
               ]);
               setAmount("");
@@ -181,7 +182,9 @@ export default function App() {
         {/* Transactions list */}
         <Text style={styles.sectionTitle}>Transactions</Text>
         {expenses.length === 0 && (
-          <Text style={styles.empty}>No transactions yet. Add your first one above.</Text>
+          <Text style={styles.empty}>
+            No transactions yet. Add your first one above.
+          </Text>
         )}
         {[...expenses].reverse().map((e) => (
           <View key={e.id} style={styles.row}>
@@ -194,9 +197,12 @@ export default function App() {
                 },
               ]}
             />
-            <Text style={styles.rowTitle} numberOfLines={1}>
-              {e.title}
-            </Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowTitle} numberOfLines={1}>
+                {e.title}
+              </Text>
+              {e.date && <Text style={styles.rowDate}>{e.date}</Text>}
+            </View>
             <Text
               style={[
                 styles.rowAmount,
@@ -359,7 +365,6 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   rowTitle: {
-    flex: 1,
     fontSize: 16,
     color: colors.text,
   },
@@ -380,5 +385,10 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 14,
     fontWeight: "700",
+  },
+  rowDate: {
+    fontSize: 12,
+    color: colors.muted,
+    marginTop: 2,
   },
 });
