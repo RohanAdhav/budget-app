@@ -2,7 +2,19 @@ import { StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
 import { money } from "../utils/money";
 
-export default function StatCard({ label, amount, color, backgroundColor }) {
+interface Props {
+  label: string;
+  amount: number;
+  color: string;
+  backgroundColor: string;
+}
+
+export default function StatCard({
+  label,
+  amount,
+  color,
+  backgroundColor,
+}: Props) {
   return (
     <View style={[styles.stat, { backgroundColor }]}>
       <Text style={styles.label}>{label}</Text>

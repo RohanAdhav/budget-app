@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { colors } from "../constants/colors";
 
 // White rounded container used for every section of the screen.
-export default function Card({ children }) {
+export default function Card({ children }: { children: ReactNode }) {
   return <View style={styles.card}>{children}</View>;
 }
 

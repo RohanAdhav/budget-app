@@ -18,7 +18,7 @@ export default function App() {
     useTransactions();
   const form = useTransactionForm({ addTransaction, updateTransaction });
 
-  const handleDelete = (id) => {
+  const handleDelete = (id: number) => {
     deleteTransaction(id);
     // If the item being edited was just deleted, leave edit mode.
     if (id === form.editingId) form.reset();

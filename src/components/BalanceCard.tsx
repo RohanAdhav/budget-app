@@ -4,7 +4,13 @@ import { money } from "../utils/money";
 import Card from "./Card";
 import StatCard from "./StatCard";
 
-export default function BalanceCard({ balance, income, spent }) {
+interface Props {
+  balance: number;
+  income: number;
+  spent: number;
+}
+
+export default function BalanceCard({ balance, income, spent }: Props) {
   return (
     <Card>
       <Text style={styles.label}>Current balance</Text>

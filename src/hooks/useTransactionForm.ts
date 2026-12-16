@@ -1,15 +1,21 @@
 import { useState } from "react";
-import { EXPENSE } from "../constants/transactionTypes";
+import { EXPENSE, type TransactionType } from "../constants/transactionTypes";
+import type { Transaction, TransactionInput } from "../types/transaction";
+
+interface Options {
+  addTransaction: (input: TransactionInput) => void;
+  updateTransaction: (id: number, input: TransactionInput) => void;
+}
 
 // Owns the form fields and the "adding vs editing" mode.
 export default function useTransactionForm({
   addTransaction,
   updateTransaction,
-}) {
+}: Options) {
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
-  const [type, setType] = useState(EXPENSE);
-  const [editingId, setEditingId] = useState(null);
+  const [type, setType] = useState<TransactionType>(EXPENSE);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   const reset = () => {
     setEditingId(null);
@@ -19,16 +25,16 @@ export default function useTransactionForm({
   };
 
   // Load an existing transaction into the form.
-  const startEdit = (transaction) => {
+  const startEdit = (transaction: Transaction) => {
     setEditingId(transaction.id);
     setTitle(transaction.title);
     setAmount(String(transaction.amount));
-    setType(transaction.type || EXPENSE);
+    setType(transaction.type ?? EXPENSE);
   };
 
   const submit = () => {
     if (title.trim() === "" || Number(amount) <= 0) return;
-    if (editingId) {
+    if (editingId !== null) {
       updateTransaction(editingId, { title, amount, type });
       setEditingId(null);
       setType(EXPENSE);

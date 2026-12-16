@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { loadTransactions, saveTransactions } from "../services/storage";
+import type { Transaction, TransactionInput } from "../types/transaction";
 
 export default function useTransactions() {
-  const [transactions, setTransactions] = useState([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -16,12 +17,12 @@ export default function useTransactions() {
     if (loaded) saveTransactions(transactions);
   }, [transactions, loaded]);
 
-  const deleteTransaction = (id) => {
+  const deleteTransaction = (id: number) => {
     setTransactions(transactions.filter((t) => t.id !== id));
   };
 
-  const addTransaction = ({ title, amount, type }) => {
-    const newTransaction = {
+  const addTransaction = ({ title, amount, type }: TransactionInput) => {
+    const newTransaction: Transaction = {
       id: Date.now(),
       title: title.trim(),
       amount: Number(amount),
@@ -30,7 +31,11 @@ export default function useTransactions() {
     };
     setTransactions([...transactions, newTransaction]);
   };
-  const updateTransaction = (id, { title, amount, type }) => {
+
+  const updateTransaction = (
+    id: number,
+    { title, amount, type }: TransactionInput,
+  ) => {
     setTransactions(
       transactions.map((t) =>
         t.id === id
@@ -39,6 +44,7 @@ export default function useTransactions() {
       ),
     );
   };
+
   return {
     transactions,
     deleteTransaction,

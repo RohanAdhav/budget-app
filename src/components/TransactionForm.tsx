@@ -1,8 +1,21 @@
 import { Pressable, StyleSheet, Text, TextInput } from "react-native";
 import { colors } from "../constants/colors";
+import type { TransactionType } from "../constants/transactionTypes";
 import Card from "./Card";
 import SectionTitle from "./SectionTitle";
 import TypeToggle from "./TypeToggle";
+
+interface Props {
+  title: string;
+  onTitleChange: (value: string) => void;
+  amount: string;
+  onAmountChange: (value: string) => void;
+  type: TransactionType;
+  onTypeChange: (type: TransactionType) => void;
+  isEditing: boolean;
+  onSubmit: () => void;
+  onCancel: () => void;
+}
 
 // Presentational only: all state and logic come in through props.
 export default function TransactionForm({
@@ -15,7 +28,7 @@ export default function TransactionForm({
   isEditing,
   onSubmit,
   onCancel,
-}) {
+}: Props) {
   return (
     <Card>
       <SectionTitle>New transaction</SectionTitle>

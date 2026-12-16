@@ -1,9 +1,20 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
 import { INCOME } from "../constants/transactionTypes";
+import type { Transaction } from "../types/transaction";
 import { getTypeColor } from "../utils/typeColor";
 
-export default function TransactionItem({ transaction, onEdit, onDelete }) {
+interface Props {
+  transaction: Transaction;
+  onEdit: (transaction: Transaction) => void;
+  onDelete: (id: number) => void;
+}
+
+export default function TransactionItem({
+  transaction,
+  onEdit,
+  onDelete,
+}: Props) {
   const color = getTypeColor(transaction.type);
 
   return (

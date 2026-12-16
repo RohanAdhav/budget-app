@@ -1,14 +1,23 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
-import { EXPENSE, INCOME } from "../constants/transactionTypes";
+import {
+  EXPENSE,
+  INCOME,
+  type TransactionType,
+} from "../constants/transactionTypes";
 
 // Add a new option here and the toggle grows automatically.
-const OPTIONS = [
+const OPTIONS: { value: TransactionType; label: string; color: string }[] = [
   { value: EXPENSE, label: "Expense", color: colors.expense },
   { value: INCOME, label: "Income", color: colors.income },
 ];
 
-export default function TypeToggle({ value, onChange }) {
+interface Props {
+  value: TransactionType;
+  onChange: (type: TransactionType) => void;
+}
+
+export default function TypeToggle({ value, onChange }: Props) {
   return (
     <View style={styles.segment}>
       {OPTIONS.map((option) => {

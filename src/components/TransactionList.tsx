@@ -1,9 +1,20 @@
 import { StyleSheet, Text } from "react-native";
 import { colors } from "../constants/colors";
+import type { Transaction } from "../types/transaction";
 import SectionTitle from "./SectionTitle";
 import TransactionItem from "./TransactionItem";
 
-export default function TransactionList({ transactions, onEdit, onDelete }) {
+interface Props {
+  transactions: Transaction[];
+  onEdit: (transaction: Transaction) => void;
+  onDelete: (id: number) => void;
+}
+
+export default function TransactionList({
+  transactions,
+  onEdit,
+  onDelete,
+}: Props) {
   return (
     <>
       <SectionTitle>Transactions</SectionTitle>
