@@ -16,6 +16,8 @@ import FloatingAddButton from "./src/components/FloatingAddButton";
 import ScreenHeader from "./src/components/ScreenHeader";
 import TransactionForm from "./src/components/TransactionForm";
 import TransactionList from "./src/components/TransactionList";
+import useDeleteConfirmation from "./src/hooks/useDeleteConfirmation";
+import ConfirmDialog from "./src/components/ConfirmDialog";
 
 // Keep the splash screen up until the fonts are ready, so text never flashes in a fallback font.
 SplashScreen.preventAutoHideAsync();
@@ -25,6 +27,10 @@ export default function App() {
   const { transactions, deleteTransaction, addTransaction, updateTransaction } =
     useTransactions();
   const form = useTransactionForm({ addTransaction, updateTransaction });
+  const deleteConfirmation = useDeleteConfirmation(deleteTransaction);
+  const pendingTransaction = transactions.find(
+    (t) => t.id === deleteConfirmation.pendingId,
+  );
   const fontsReady = useAppFonts();
 
   useEffect(() => {
@@ -52,7 +58,7 @@ export default function App() {
           <TransactionList
             transactions={transactions}
             onEdit={form.startEdit}
-            onDelete={deleteTransaction}
+            onDelete={deleteConfirmation.ask}
           />
         </View>
       </ScrollView>
@@ -71,6 +77,14 @@ export default function App() {
         isEditing={form.isEditing}
         canSubmit={form.canSubmit}
         onSubmit={form.submit}
+      />
+      <ConfirmDialog
+        visible={deleteConfirmation.pendingId !== null}
+        title="Delete this entry?"
+        message={pendingTransaction ? `"${pendingTransaction?.title}" will be removed. This can't be undone.` : "Nothing to Delete"}
+        confirmLabel="Delete"
+        onConfirm={deleteConfirmation.confirm}
+        onCancel={deleteConfirmation.cancel}
       />
       <StatusBar style="dark" />
     </View>
