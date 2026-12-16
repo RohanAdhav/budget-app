@@ -3,3 +3,10 @@ export const money = (n: number): string => {
   const sign = n < 0 ? "-" : "";
   return `${sign}$${Math.abs(n).toFixed(2)}`;
 };
+
+export const roundToCents = (n:number):number => Math.round(n*100)/100;
+
+export const parseAmount = (text:string):number | null =>{
+  const value = Number(text.trim().replace(",","."));
+  return text.trim() === "" || Number.isNaN(value) ? null : value;
+}

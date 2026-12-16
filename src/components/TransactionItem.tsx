@@ -3,6 +3,7 @@ import { colors } from "../constants/colors";
 import { INCOME } from "../constants/transactionTypes";
 import type { Transaction } from "../types/transaction";
 import { getTypeColor } from "../utils/typeColor";
+import { money } from "../utils/money";
 
 interface Props {
   transaction: Transaction;
@@ -27,7 +28,7 @@ export default function TransactionItem({
         {transaction.date && <Text style={styles.date}>{transaction.date}</Text>}
       </Pressable>
       <Text style={[styles.amount, { color }]}>
-        {transaction.type === INCOME ? "+" : "-"}${transaction.amount}
+        {transaction.type === INCOME ? "+" : "-"}{money(transaction.amount)}
       </Text>
       <Pressable
         style={({ pressed }) => [

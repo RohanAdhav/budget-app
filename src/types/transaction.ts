@@ -13,6 +13,6 @@ export interface Transaction {
 // What the form hands over. `amount` is text because it comes from a TextInput.
 export interface TransactionInput {
   title: string;
-  amount: string;
+  amount: number;
   type: TransactionType;
 }

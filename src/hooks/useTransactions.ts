@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { loadTransactions, saveTransactions } from "../services/storage";
 import type { Transaction, TransactionInput } from "../types/transaction";
+import { roundToCents } from "../utils/money";
 
 export default function useTransactions() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -25,7 +26,7 @@ export default function useTransactions() {
     const newTransaction: Transaction = {
       id: Date.now(),
       title: title.trim(),
-      amount: Number(amount),
+      amount: roundToCents(amount),
       type,
       date: new Date().toLocaleDateString(),
     };
@@ -39,7 +40,7 @@ export default function useTransactions() {
     setTransactions(
       transactions.map((t) =>
         t.id === id
-          ? { ...t, title: title.trim(), amount: Number(amount), type }
+          ? { ...t, title: title.trim(), amount: roundToCents(amount), type }
           : t,
       ),
     );

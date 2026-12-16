@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { EXPENSE, type TransactionType } from "../constants/transactionTypes";
 import type { Transaction, TransactionInput } from "../types/transaction";
+import { parseAmount } from "../utils/money";
 
 interface Options {
   addTransaction: (input: TransactionInput) => void;
@@ -33,13 +34,14 @@ export default function useTransactionForm({
   };
 
   const submit = () => {
-    if (title.trim() === "" || Number(amount) <= 0) return;
+    const value = parseAmount(amount);
+    if (title.trim() === "" || value === null || value <= 0) return;
     if (editingId !== null) {
-      updateTransaction(editingId, { title, amount, type });
+      updateTransaction(editingId, { title, amount: value, type });
       setEditingId(null);
       setType(EXPENSE);
     } else {
-      addTransaction({ title, amount, type });
+      addTransaction({ title, amount: value, type });
     }
     setAmount("");
     setTitle("");
