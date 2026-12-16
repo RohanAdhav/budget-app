@@ -37,6 +37,7 @@ export default function App() {
   const [title, setTitle] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [type, setType] = useState("expense");
+  const [editingId,setEditingId] = useState(null);
 
   useEffect(() => {
     AsyncStorage.getItem("expenses").then((data) => {
@@ -53,9 +54,25 @@ export default function App() {
     }
   }, [expenses, loaded]);
 
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle("");
+    setAmount("");
+    setType("expense");
+  };
+
   const deleteExpense = (id) => {
     setExpenses(expenses.filter((e) => e.id !== id));
+    // If the item being edited was just deleted, leave edit mode.
+    if (id === editingId) resetForm();
   };
+
+  const startEdit = (e)=>{
+    setEditingId(e.id);
+    setTitle(e.title);
+    setAmount(String(e.amount));
+    setType(e.type || "expense")
+  }
   const income = expenses
     .filter((e) => e.type === "income")
     .reduce((sum, e) => sum + e.amount, 0);
@@ -161,22 +178,41 @@ export default function App() {
             ]}
             onPress={() => {
               if (title.trim() === "" || Number(amount) <= 0) return;
-              setExpenses([
-                ...expenses,
-                {
-                  id: Date.now(),
-                  title: title,
-                  amount: Number(amount),
-                  type: type,
-                  date: new Date().toLocaleDateString(),
-                },
-              ]);
+              if (editingId) {
+                setExpenses(
+                  expenses.map((e) =>
+                    e.id === editingId
+                      ? { ...e, title: title.trim(), amount: Number(amount), type: type }
+                      : e,
+                  ),
+                );
+                setEditingId(null);
+                setType("expense");
+              } else {
+                setExpenses([
+                  ...expenses,
+                  {
+                    id: Date.now(),
+                    title: title.trim(),
+                    amount: Number(amount),
+                    type: type,
+                    date: new Date().toLocaleDateString(),
+                  },
+                ]);
+              }
               setAmount("");
               setTitle("");
             }}
           >
-            <Text style={styles.addButtonText}>Add</Text>
+            <Text style={styles.addButtonText}>
+              {editingId ? "Save" : "Add"}
+            </Text>
           </Pressable>
+          {editingId && (
+            <Pressable style={styles.cancelButton} onPress={resetForm}>
+              <Text style={styles.cancelText}>Cancel</Text>
+            </Pressable>
+          )}
         </View>
 
         {/* Transactions list */}
@@ -197,12 +233,12 @@ export default function App() {
                 },
               ]}
             />
-            <View style={{ flex: 1 }}>
+            <Pressable style={{ flex: 1 }} onPress={()=> startEdit(e)}>
               <Text style={styles.rowTitle} numberOfLines={1}>
                 {e.title}
               </Text>
               {e.date && <Text style={styles.rowDate}>{e.date}</Text>}
-            </View>
+            </Pressable>
             <Text
               style={[
                 styles.rowAmount,
@@ -336,7 +372,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 4,
   },
+  cancelButton: {
+    paddingVertical: 12,
+    alignItems: "center",
+    marginTop: 4,
+  },
+  cancelText: {
+    color: colors.muted,
+    fontSize: 15,
+    fontWeight: "600",
+  },
   addButtonText: {
+    userSelect: "none",
     color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "700",
