@@ -32,6 +32,12 @@
           "imageWidth": 160
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "943aa762-cb27-4ea1-9d04-888146ec31be"
+      }
+    },
+    "owner": "rohan_adhav"
   }
 }
