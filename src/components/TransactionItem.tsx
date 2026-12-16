@@ -21,6 +21,12 @@ export default function TransactionItem({
 }: Props) {
   const color = getTypeColor(transaction.type);
   const isIncome = transaction.type === INCOME;
+  // Expenses show their category; old entries without one count as "Other".
+  const parts = [
+    isIncome ? null : (transaction.category ?? "Other"),
+    transaction.date ?? "No date",
+  ];
+  const subtitle = parts.filter(Boolean).join(" · ");
 
   return (
     <View style={styles.row}>
@@ -29,7 +35,7 @@ export default function TransactionItem({
           <Text style={styles.title} numberOfLines={1}>
             {transaction.title}
           </Text>
-          <Text style={styles.date}>{transaction.date ?? "No date"}</Text>
+          <Text style={styles.date}>{subtitle}</Text>
         </View>
         <Text style={[styles.amount, { color }]}>
           {isIncome ? "+" : "−"}

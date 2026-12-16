@@ -18,6 +18,10 @@ import TransactionForm from "./src/components/TransactionForm";
 import TransactionList from "./src/components/TransactionList";
 import useDeleteConfirmation from "./src/hooks/useDeleteConfirmation";
 import ConfirmDialog from "./src/components/ConfirmDialog";
+import MonthSwitcher from "./src/components/MonthSwitcher";
+import MonthTotals from "./src/components/MonthTotals";
+import useMonth from "./src/hooks/useMonth";
+import { getTransactionsInMonth } from "./src/utils/months";
 
 // Keep the splash screen up until the fonts are ready, so text never flashes in a fallback font.
 SplashScreen.preventAutoHideAsync();
@@ -31,6 +35,8 @@ export default function App() {
   const pendingTransaction = transactions.find(
     (t) => t.id === deleteConfirmation.pendingId,
   );
+  const month = useMonth();
+  const monthTransactions = getTransactionsInMonth(transactions, month.month);
   const fontsReady = useAppFonts();
 
   useEffect(() => {
@@ -49,21 +55,34 @@ export default function App() {
         <View style={styles.content}>
           <ScreenHeader />
 
-          <BalanceCard
-            balance={getBalance(transactions)}
-            income={getTotalIncome(transactions)}
-            spent={getTotalSpent(transactions)}
+          <BalanceCard balance={getBalance(transactions)} />
+
+          <MonthSwitcher
+            month={month.month}
+            canGoNext={month.canGoNext}
+            onPrevious={month.previous}
+            onNext={month.next}
+          />
+          <MonthTotals
+            income={getTotalIncome(monthTransactions)}
+            spent={getTotalSpent(monthTransactions)}
           />
 
           <TransactionList
-            transactions={transactions}
+            transactions={monthTransactions}
             onEdit={form.startEdit}
             onDelete={deleteConfirmation.ask}
           />
         </View>
       </ScrollView>
 
-      <FloatingAddButton onPress={form.open} />
+      <FloatingAddButton
+        onPress={() => {
+          // New entries are dated today, so show the current month.
+          month.goToCurrent();
+          form.open();
+        }}
+      />
 
       <TransactionForm
         visible={form.isOpen}
@@ -74,6 +93,8 @@ export default function App() {
         onAmountChange={form.setAmount}
         type={form.type}
         onTypeChange={form.setType}
+        category={form.category}
+        onCategoryChange={form.setCategory}
         isEditing={form.isEditing}
         canSubmit={form.canSubmit}
         onSubmit={form.submit}

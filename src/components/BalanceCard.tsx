@@ -3,19 +3,17 @@ import { colors } from "../constants/colors";
 import { fonts } from "../constants/fonts";
 import { spacing } from "../constants/theme";
 import { money } from "../utils/money";
-import StatCard from "./StatCard";
 
 interface Props {
   balance: number;
-  income: number;
-  spent: number;
 }
 
-// Left-aligned big number on the page itself, then two flat tiles.
-export default function BalanceCard({ balance, income, spent }: Props) {
+// Left-aligned big number on the page itself. This is the balance of ALL entries,
+// whichever month is selected below.
+export default function BalanceCard({ balance }: Props) {
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>Balance</Text>
+      <Text style={styles.label}>Total balance</Text>
       <Text
         style={[styles.balance, balance < 0 && { color: colors.expense }]}
         numberOfLines={1}
@@ -23,17 +21,13 @@ export default function BalanceCard({ balance, income, spent }: Props) {
       >
         {money(balance)}
       </Text>
-      <View style={styles.statsRow}>
-        <StatCard label="Money in" amount={income} color={colors.income} />
-        <StatCard label="Money out" amount={spent} color={colors.expense} />
-      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: {
-    marginBottom: spacing.xl + 4,
+    marginBottom: spacing.xl,
   },
   label: {
     fontFamily: fonts.semiBold,
@@ -47,10 +41,5 @@ const styles = StyleSheet.create({
     letterSpacing: -1.5,
     fontVariant: ["tabular-nums"],
     marginTop: 2,
-    marginBottom: spacing.lg,
-  },
-  statsRow: {
-    flexDirection: "row",
-    gap: spacing.md,
   },
 });

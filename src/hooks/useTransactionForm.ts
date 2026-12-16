@@ -2,7 +2,8 @@ import { useState } from "react";
 import { EXPENSE, type TransactionType } from "../constants/transactionTypes";
 import type { Transaction, TransactionInput } from "../types/transaction";
 import { parseAmount } from "../utils/money";
-
+import type { Category } from "../constants/categories";
+const DEFAULT_CATEGORY: Category = "Other";
 interface Options {
   addTransaction: (input: TransactionInput) => void;
   updateTransaction: (id: number, input: TransactionInput) => void;
@@ -16,6 +17,7 @@ export default function useTransactionForm({
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [type, setType] = useState<TransactionType>(EXPENSE);
+  const [category,setCategory] = useState<Category>(DEFAULT_CATEGORY);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -24,6 +26,7 @@ export default function useTransactionForm({
     setTitle("");
     setAmount("");
     setType(EXPENSE);
+    setCategory(DEFAULT_CATEGORY);
   };
 
   // Open an empty form to add a new transaction.
@@ -45,6 +48,7 @@ export default function useTransactionForm({
     setAmount(String(transaction.amount));
     setType(transaction.type ?? EXPENSE);
     setIsOpen(true);
+    setCategory(transaction.category ?? DEFAULT_CATEGORY);
   };
 
   const amountValue = parseAmount(amount);
@@ -52,10 +56,13 @@ export default function useTransactionForm({
 
   const submit = () => {
     if (!isValid) return;
+    // Only expenses are categorised; income always stores the default.
+    const savedCategory = type === EXPENSE ? category : DEFAULT_CATEGORY;
+    const input = { title, amount: amountValue, type, category: savedCategory };
     if (editingId !== null) {
-      updateTransaction(editingId, { title, amount: amountValue, type });
+      updateTransaction(editingId, input);
     } else {
-      addTransaction({ title, amount: amountValue, type });
+      addTransaction(input);
     }
     close();
   };
@@ -74,5 +81,7 @@ export default function useTransactionForm({
     close,
     startEdit,
     submit,
+    category,
+    setCategory
   };
 }

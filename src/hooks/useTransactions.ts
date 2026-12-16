@@ -22,12 +22,13 @@ export default function useTransactions() {
     setTransactions(transactions.filter((t) => t.id !== id));
   };
 
-  const addTransaction = ({ title, amount, type }: TransactionInput) => {
+  const addTransaction = ({ title, amount, type,category }: TransactionInput) => {
     const newTransaction: Transaction = {
       id: Date.now(),
       title: title.trim(),
       amount: roundToCents(amount),
       type,
+      category,
       date: new Date().toLocaleDateString(),
     };
     setTransactions([...transactions, newTransaction]);
@@ -35,12 +36,12 @@ export default function useTransactions() {
 
   const updateTransaction = (
     id: number,
-    { title, amount, type }: TransactionInput,
+    { title, amount, type, category }: TransactionInput,
   ) => {
     setTransactions(
       transactions.map((t) =>
         t.id === id
-          ? { ...t, title: title.trim(), amount: roundToCents(amount), type }
+          ? { ...t, title: title.trim(), amount: roundToCents(amount), type , category }
           : t,
       ),
     );

@@ -2,11 +2,13 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/fonts";
 import { radius, spacing } from "../constants/theme";
-import type { TransactionType } from "../constants/transactionTypes";
+import type { Category } from "../constants/categories";
+import { EXPENSE, type TransactionType } from "../constants/transactionTypes";
 import { TYPE_COPY } from "../constants/typeCopy";
 import { getTypeColor } from "../utils/typeColor";
 import AmountInput from "./AmountInput";
 import BottomSheet from "./BottomSheet";
+import CategoryPicker from "./CategoryPicker";
 import FieldLabel from "./FieldLabel";
 import FormInput from "./FormInput";
 import TypeToggle from "./TypeToggle";
@@ -20,6 +22,8 @@ interface Props {
   onAmountChange: (value: string) => void;
   type: TransactionType;
   onTypeChange: (type: TransactionType) => void;
+  category: Category;
+  onCategoryChange: (category: Category) => void;
   isEditing: boolean;
   canSubmit: boolean;
   onSubmit: () => void;
@@ -35,6 +39,8 @@ export default function TransactionForm({
   onAmountChange,
   type,
   onTypeChange,
+  category,
+  onCategoryChange,
   isEditing,
   canSubmit,
   onSubmit,
@@ -67,6 +73,13 @@ export default function TransactionForm({
         onSubmitEditing={onSubmit}
       />
 
+      {type === EXPENSE && (
+        <View style={styles.categoryBlock}>
+          <FieldLabel>Category</FieldLabel>
+          <CategoryPicker value={category} onChange={onCategoryChange} />
+        </View>
+      )}
+
       <View style={styles.footer}>
         <Pressable
           accessibilityRole="button"
@@ -91,6 +104,9 @@ export default function TransactionForm({
 }
 
 const styles = StyleSheet.create({
+  categoryBlock: {
+    marginTop: spacing.xl,
+  },
   footer: {
     marginTop: spacing.xl,
   },
