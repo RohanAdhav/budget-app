@@ -1,35 +1,44 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
+import { fonts } from "../constants/fonts";
+import { radius, spacing } from "../constants/theme";
 import {
   EXPENSE,
   INCOME,
   type TransactionType,
 } from "../constants/transactionTypes";
+import { TYPE_COPY } from "../constants/typeCopy";
+import { getTypeColor } from "../utils/typeColor";
 
-// Add a new option here and the toggle grows automatically.
-const OPTIONS: { value: TransactionType; label: string; color: string }[] = [
-  { value: EXPENSE, label: "Expense", color: colors.expense },
-  { value: INCOME, label: "Income", color: colors.income },
-];
+// Add a new type here and the switch grows automatically.
+const OPTIONS: TransactionType[] = [EXPENSE, INCOME];
 
 interface Props {
   value: TransactionType;
   onChange: (type: TransactionType) => void;
 }
 
+// Segmented switch: the chosen side lifts onto a white pill and its text takes the type color.
 export default function TypeToggle({ value, onChange }: Props) {
   return (
-    <View style={styles.segment}>
+    <View style={styles.track}>
       {OPTIONS.map((option) => {
-        const active = value === option.value;
+        const active = value === option;
         return (
           <Pressable
-            key={option.value}
-            style={[styles.item, active && { backgroundColor: option.color }]}
-            onPress={() => onChange(option.value)}
+            key={option}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            style={[styles.item, active && styles.itemActive]}
+            onPress={() => onChange(option)}
           >
-            <Text style={[styles.text, active && styles.textActive]}>
-              {option.label}
+            <Text
+              style={[
+                styles.text,
+                active && { color: getTypeColor(option), fontFamily: fonts.bold },
+              ]}
+            >
+              {TYPE_COPY[option].label}
             </Text>
           </Pressable>
         );
@@ -39,24 +48,26 @@ export default function TypeToggle({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  segment: {
+  track: {
     flexDirection: "row",
-    backgroundColor: colors.bg,
-    borderRadius: 10,
+    backgroundColor: colors.track,
+    borderRadius: radius.md,
     padding: 4,
-    marginBottom: 12,
+    marginBottom: spacing.xl,
   },
   item: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: 8,
     alignItems: "center",
+    paddingVertical: 11,
+    borderRadius: radius.sm,
+  },
+  itemActive: {
+    backgroundColor: colors.surface,
   },
   text: {
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
+    fontSize: 15,
     color: colors.muted,
-  },
-  textActive: {
-    color: "#FFFFFF",
+    userSelect: "none",
   },
 });

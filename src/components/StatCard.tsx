@@ -1,24 +1,26 @@
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
+import { fonts } from "../constants/fonts";
+import { radius, spacing } from "../constants/theme";
 import { money } from "../utils/money";
 
 interface Props {
   label: string;
   amount: number;
   color: string;
-  backgroundColor: string;
 }
 
-export default function StatCard({
-  label,
-  amount,
-  color,
-  backgroundColor,
-}: Props) {
+// Flat tile with a thin colored bar on its left edge: no shadow, no icon.
+export default function StatCard({ label, amount, color }: Props) {
   return (
-    <View style={[styles.stat, { backgroundColor }]}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={[styles.value, { color }]}>{money(amount)}</Text>
+    <View style={styles.stat}>
+      <View style={[styles.bar, { backgroundColor: color }]} />
+      <View style={styles.texts}>
+        <Text style={styles.label}>{label}</Text>
+        <Text style={styles.value} numberOfLines={1}>
+          {money(amount)}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -26,16 +28,33 @@ export default function StatCard({
 const styles = StyleSheet.create({
   stat: {
     flex: 1,
-    borderRadius: 12,
-    padding: 12,
+    minWidth: 0,
+    flexDirection: "row",
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.rule,
+    overflow: "hidden",
+  },
+  bar: {
+    width: 4,
+  },
+  texts: {
+    flex: 1,
+    minWidth: 0,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
   },
   label: {
-    fontSize: 12,
+    fontFamily: fonts.semiBold,
+    fontSize: 13,
     color: colors.muted,
   },
   value: {
+    fontFamily: fonts.bold,
     fontSize: 18,
-    fontWeight: "700",
+    color: colors.text,
     marginTop: 2,
+    fontVariant: ["tabular-nums"],
   },
 });

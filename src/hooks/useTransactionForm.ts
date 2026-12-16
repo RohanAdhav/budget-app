@@ -8,7 +8,7 @@ interface Options {
   updateTransaction: (id: number, input: TransactionInput) => void;
 }
 
-// Owns the form fields and the "adding vs editing" mode.
+// Owns the form fields, the "adding vs editing" mode and whether the sheet is open.
 export default function useTransactionForm({
   addTransaction,
   updateTransaction,
@@ -17,6 +17,7 @@ export default function useTransactionForm({
   const [amount, setAmount] = useState("");
   const [type, setType] = useState<TransactionType>(EXPENSE);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   const reset = () => {
     setEditingId(null);
@@ -25,26 +26,38 @@ export default function useTransactionForm({
     setType(EXPENSE);
   };
 
-  // Load an existing transaction into the form.
+  // Open an empty form to add a new transaction.
+  const open = () => {
+    reset();
+    setIsOpen(true);
+  };
+
+  // Close the sheet and throw away anything typed.
+  const close = () => {
+    reset();
+    setIsOpen(false);
+  };
+
+  // Load an existing transaction into the form and open it.
   const startEdit = (transaction: Transaction) => {
     setEditingId(transaction.id);
     setTitle(transaction.title);
     setAmount(String(transaction.amount));
     setType(transaction.type ?? EXPENSE);
+    setIsOpen(true);
   };
 
+  const amountValue = parseAmount(amount);
+  const isValid = title.trim() !== "" && amountValue !== null && amountValue > 0;
+
   const submit = () => {
-    const value = parseAmount(amount);
-    if (title.trim() === "" || value === null || value <= 0) return;
+    if (!isValid) return;
     if (editingId !== null) {
-      updateTransaction(editingId, { title, amount: value, type });
-      setEditingId(null);
-      setType(EXPENSE);
+      updateTransaction(editingId, { title, amount: amountValue, type });
     } else {
-      addTransaction({ title, amount: value, type });
+      addTransaction({ title, amount: amountValue, type });
     }
-    setAmount("");
-    setTitle("");
+    close();
   };
 
   return {
@@ -54,10 +67,12 @@ export default function useTransactionForm({
     setAmount,
     type,
     setType,
-    editingId,
     isEditing: editingId !== null,
+    isOpen,
+    canSubmit: isValid,
+    open,
+    close,
     startEdit,
-    reset,
     submit,
   };
 }

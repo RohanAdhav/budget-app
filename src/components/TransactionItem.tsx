@@ -1,9 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
+import { fonts } from "../constants/fonts";
 import { INCOME } from "../constants/transactionTypes";
+import { spacing } from "../constants/theme";
 import type { Transaction } from "../types/transaction";
-import { getTypeColor } from "../utils/typeColor";
 import { money } from "../utils/money";
+import { getTypeColor } from "../utils/typeColor";
 
 interface Props {
   transaction: Transaction;
@@ -11,33 +13,37 @@ interface Props {
   onDelete: (id: number) => void;
 }
 
+// One row inside the grouped list: title + date on the left, amount and remove on the right.
 export default function TransactionItem({
   transaction,
   onEdit,
   onDelete,
 }: Props) {
   const color = getTypeColor(transaction.type);
+  const isIncome = transaction.type === INCOME;
 
   return (
     <View style={styles.row}>
-      <View style={[styles.bar, { backgroundColor: color }]} />
-      <Pressable style={styles.info} onPress={() => onEdit(transaction)}>
-        <Text style={styles.title} numberOfLines={1}>
-          {transaction.title}
+      <Pressable style={styles.main} onPress={() => onEdit(transaction)}>
+        <View style={styles.info}>
+          <Text style={styles.title} numberOfLines={1}>
+            {transaction.title}
+          </Text>
+          <Text style={styles.date}>{transaction.date ?? "No date"}</Text>
+        </View>
+        <Text style={[styles.amount, { color }]}>
+          {isIncome ? "+" : "−"}
+          {money(transaction.amount)}
         </Text>
-        {transaction.date && <Text style={styles.date}>{transaction.date}</Text>}
       </Pressable>
-      <Text style={[styles.amount, { color }]}>
-        {transaction.type === INCOME ? "+" : "-"}{money(transaction.amount)}
-      </Text>
       <Pressable
-        style={({ pressed }) => [
-          styles.deleteButton,
-          pressed && { opacity: 0.6 },
-        ]}
+        accessibilityRole="button"
+        accessibilityLabel={`Delete ${transaction.title}`}
+        hitSlop={6}
+        style={styles.deleteButton}
         onPress={() => onDelete(transaction.id)}
       >
-        <Text style={styles.deleteText}>✕</Text>
+        <Text style={styles.deleteText}>Remove</Text>
       </Pressable>
     </View>
   );
@@ -47,49 +53,46 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: 12,
-    paddingRight: 8,
-    marginBottom: 8,
-    overflow: "hidden",
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.rule,
   },
-  bar: {
-    width: 4,
-    alignSelf: "stretch",
-    marginRight: 12,
-    borderRadius: 2,
+  main: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingVertical: 14,
   },
   info: {
     flex: 1,
+    minWidth: 0,
   },
   title: {
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.text,
   },
   date: {
+    fontFamily: fonts.regular,
     fontSize: 12,
     color: colors.muted,
     marginTop: 2,
   },
   amount: {
+    fontFamily: fonts.bold,
     fontSize: 16,
-    fontWeight: "700",
-    marginHorizontal: 8,
+    fontVariant: ["tabular-nums"],
   },
   deleteButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.bg,
-    alignItems: "center",
-    justifyContent: "center",
+    paddingLeft: spacing.md,
+    paddingVertical: spacing.sm,
   },
   deleteText: {
+    fontFamily: fonts.semiBold,
+    fontSize: 12,
     color: colors.muted,
-    fontSize: 14,
-    fontWeight: "700",
   },
 });

@@ -1,11 +1,19 @@
-import { Pressable, StyleSheet, Text, TextInput } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
+import { fonts } from "../constants/fonts";
+import { radius, spacing } from "../constants/theme";
 import type { TransactionType } from "../constants/transactionTypes";
-import Card from "./Card";
-import SectionTitle from "./SectionTitle";
+import { TYPE_COPY } from "../constants/typeCopy";
+import { getTypeColor } from "../utils/typeColor";
+import AmountInput from "./AmountInput";
+import BottomSheet from "./BottomSheet";
+import FieldLabel from "./FieldLabel";
+import FormInput from "./FormInput";
 import TypeToggle from "./TypeToggle";
 
 interface Props {
+  visible: boolean;
+  onClose: () => void;
   title: string;
   onTitleChange: (value: string) => void;
   amount: string;
@@ -13,12 +21,14 @@ interface Props {
   type: TransactionType;
   onTypeChange: (type: TransactionType) => void;
   isEditing: boolean;
+  canSubmit: boolean;
   onSubmit: () => void;
-  onCancel: () => void;
 }
 
 // Presentational only: all state and logic come in through props.
 export default function TransactionForm({
+  visible,
+  onClose,
   title,
   onTitleChange,
   amount,
@@ -26,79 +36,86 @@ export default function TransactionForm({
   type,
   onTypeChange,
   isEditing,
+  canSubmit,
   onSubmit,
-  onCancel,
 }: Props) {
-  return (
-    <Card>
-      <SectionTitle>New transaction</SectionTitle>
+  const copy = TYPE_COPY[type];
+  const accent = getTypeColor(type);
 
+  return (
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      title={`${isEditing ? "Edit" : "New"} ${copy.label.toLowerCase()}`}
+    >
       <TypeToggle value={type} onChange={onTypeChange} />
 
-      <TextInput
-        style={styles.input}
-        placeholder="What for?"
-        placeholderTextColor={colors.muted}
-        value={title}
-        onChangeText={onTitleChange}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Amount"
-        placeholderTextColor={colors.muted}
-        keyboardType="numeric"
+      <FieldLabel>Amount</FieldLabel>
+      <AmountInput
         value={amount}
         onChangeText={onAmountChange}
+        color={accent}
+        autoFocus
       />
 
-      <Pressable
-        style={({ pressed }) => [styles.addButton, pressed && { opacity: 0.8 }]}
-        onPress={onSubmit}
-      >
-        <Text style={styles.addButtonText}>{isEditing ? "Save" : "Add"}</Text>
-      </Pressable>
-      {isEditing && (
-        <Pressable style={styles.cancelButton} onPress={onCancel}>
-          <Text style={styles.cancelText}>Cancel</Text>
+      <FieldLabel>{copy.descriptionLabel}</FieldLabel>
+      <FormInput
+        placeholder={copy.descriptionPlaceholder}
+        value={title}
+        onChangeText={onTitleChange}
+        returnKeyType="done"
+        onSubmitEditing={onSubmit}
+      />
+
+      <View style={styles.footer}>
+        <Pressable
+          accessibilityRole="button"
+          disabled={!canSubmit}
+          style={({ pressed }) => [
+            styles.submitButton,
+            { backgroundColor: canSubmit ? accent : colors.track },
+            canSubmit && pressed && styles.submitPressed,
+          ]}
+          onPress={onSubmit}
+        >
+          <Text style={[styles.submitText, !canSubmit && styles.submitTextOff]}>
+            {isEditing ? "Save changes" : copy.addLabel}
+          </Text>
         </Pressable>
-      )}
-    </Card>
+        {!canSubmit && (
+          <Text style={styles.hint}>Fill in the amount and what it was for.</Text>
+        )}
+      </View>
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  input: {
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: colors.text,
-    marginBottom: 12,
+  footer: {
+    marginTop: spacing.xl,
   },
-  addButton: {
-    backgroundColor: colors.primary,
-    borderRadius: 10,
-    paddingVertical: 14,
+  submitButton: {
+    borderRadius: radius.md,
+    paddingVertical: 16,
     alignItems: "center",
-    marginTop: 4,
   },
-  addButtonText: {
+  submitPressed: {
+    opacity: 0.88,
+  },
+  submitText: {
     userSelect: "none",
-    color: "#FFFFFF",
+    color: colors.onPrimary,
+    fontFamily: fonts.bold,
     fontSize: 16,
-    fontWeight: "700",
   },
-  cancelButton: {
-    paddingVertical: 12,
-    alignItems: "center",
-    marginTop: 4,
-  },
-  cancelText: {
+  submitTextOff: {
     color: colors.muted,
-    fontSize: 15,
-    fontWeight: "600",
+  },
+  hint: {
+    textAlign: "center",
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: colors.muted,
+    marginTop: spacing.sm,
   },
 });

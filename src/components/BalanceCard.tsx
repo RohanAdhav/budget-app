@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
+import { fonts } from "../constants/fonts";
+import { spacing } from "../constants/theme";
 import { money } from "../utils/money";
-import Card from "./Card";
 import StatCard from "./StatCard";
 
 interface Props {
@@ -10,51 +11,46 @@ interface Props {
   spent: number;
 }
 
+// Left-aligned big number on the page itself, then two flat tiles.
 export default function BalanceCard({ balance, income, spent }: Props) {
   return (
-    <Card>
-      <Text style={styles.label}>Current balance</Text>
+    <View style={styles.wrap}>
+      <Text style={styles.label}>Balance</Text>
       <Text
-        style={[
-          styles.balance,
-          { color: balance < 0 ? colors.expense : colors.income },
-        ]}
+        style={[styles.balance, balance < 0 && { color: colors.expense }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
       >
         {money(balance)}
       </Text>
       <View style={styles.statsRow}>
-        <StatCard
-          label="Income"
-          amount={income}
-          color={colors.income}
-          backgroundColor={colors.incomeBg}
-        />
-        <StatCard
-          label="Spent"
-          amount={spent}
-          color={colors.expense}
-          backgroundColor={colors.expenseBg}
-        />
+        <StatCard label="Money in" amount={income} color={colors.income} />
+        <StatCard label="Money out" amount={spent} color={colors.expense} />
       </View>
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrap: {
+    marginBottom: spacing.xl + 4,
+  },
   label: {
-    fontSize: 13,
+    fontFamily: fonts.semiBold,
+    fontSize: 14,
     color: colors.muted,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   balance: {
-    fontSize: 40,
-    fontWeight: "800",
-    marginVertical: 6,
+    fontFamily: fonts.extraBold,
+    fontSize: 46,
+    color: colors.text,
+    letterSpacing: -1.5,
+    fontVariant: ["tabular-nums"],
+    marginTop: 2,
+    marginBottom: spacing.lg,
   },
   statsRow: {
     flexDirection: "row",
-    gap: 12,
-    marginTop: 8,
+    gap: spacing.md,
   },
 });

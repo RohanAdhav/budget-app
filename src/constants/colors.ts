@@ -1,12 +1,14 @@
+// Deliberate palette: cool green-grey page, white surfaces, deep teal as the brand,
+// and a warm vermilion for money going out. No indigo, no purple, no gradients.
 export const colors = {
-  bg: "#F4F6FB",
-  card: "#FFFFFF",
-  text: "#111827",
-  muted: "#6B7280",
-  border: "#E5E7EB",
-  primary: "#4F46E5",
-  income: "#16A34A",
-  incomeBg: "#DCFCE7",
-  expense: "#DC2626",
-  expenseBg: "#FEE2E2",
+  bg: "#F2F5F3", // page
+  surface: "#FFFFFF", // groups, sheet, inputs
+  rule: "#E2E8E5", // 1px borders and dividers
+  text: "#10201C", // near-black with a green tint
+  muted: "#64736E",
+  primary: "#0B6E5F", // deep teal
+  onPrimary: "#FFFFFF",
+  income: "#0B8A6F",
+  expense: "#D8452F",
+  track: "#E8EDEA", // background of the type switch
 };
