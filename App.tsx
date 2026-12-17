@@ -24,6 +24,7 @@ import CategoryBreakdown from "./src/components/CategoryBreakdown";
 import MonthTotals from "./src/components/MonthTotals";
 import useMonth from "./src/hooks/useMonth";
 import { getTransactionsInMonth } from "./src/utils/months";
+import { exportTransactions } from "./src/services/exportTransactions";
 
 // Keep the splash screen up until the fonts are ready, so text never flashes in a fallback font.
 SplashScreen.preventAutoHideAsync();
@@ -56,7 +57,7 @@ export default function App() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
-          <ScreenHeader />
+          <ScreenHeader onExport={()=>exportTransactions(transactions)}/>
 
           <BalanceCard balance={getBalance(transactions)} />
 

@@ -1,19 +1,15 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/fonts";
 import { spacing } from "../constants/theme";
 
-export default function ScreenHeader() {
-  const today = new Date().toLocaleDateString(undefined, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-
+export default function ScreenHeader({ onExport }: { onExport: () => void }) {
   return (
     <View style={styles.header}>
       <Text style={styles.title}>My Budget</Text>
-      <Text style={styles.date}>{today}</Text>
+      <Pressable accessibilityRole="button" onPress={onExport}>
+        <Text style={styles.action}>Export</Text>
+      </Pressable>
     </View>
   );
 }
@@ -31,9 +27,9 @@ const styles = StyleSheet.create({
     color: colors.text,
     letterSpacing: -0.5,
   },
-  date: {
-    fontFamily: fonts.semiBold,
-    fontSize: 14,
-    color: colors.muted,
+  action: {
+    fontFamily: fonts.bold,
+    fontSize: 15,
+    color: colors.primary,
   },
 });
