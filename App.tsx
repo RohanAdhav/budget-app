@@ -8,6 +8,7 @@ import useTransactions from "./src/hooks/useTransactions";
 import useTransactionForm from "./src/hooks/useTransactionForm";
 import {
   getBalance,
+  getCategoryTotals,
   getTotalIncome,
   getTotalSpent,
 } from "./src/utils/calculations";
@@ -19,6 +20,7 @@ import TransactionList from "./src/components/TransactionList";
 import useDeleteConfirmation from "./src/hooks/useDeleteConfirmation";
 import ConfirmDialog from "./src/components/ConfirmDialog";
 import MonthSwitcher from "./src/components/MonthSwitcher";
+import CategoryBreakdown from "./src/components/CategoryBreakdown";
 import MonthTotals from "./src/components/MonthTotals";
 import useMonth from "./src/hooks/useMonth";
 import { getTransactionsInMonth } from "./src/utils/months";
@@ -37,6 +39,7 @@ export default function App() {
   );
   const month = useMonth();
   const monthTransactions = getTransactionsInMonth(transactions, month.month);
+  const categoryTotals = getCategoryTotals(monthTransactions);
   const fontsReady = useAppFonts();
 
   useEffect(() => {
@@ -67,6 +70,8 @@ export default function App() {
             income={getTotalIncome(monthTransactions)}
             spent={getTotalSpent(monthTransactions)}
           />
+
+          <CategoryBreakdown totals={categoryTotals} />
 
           <TransactionList
             transactions={monthTransactions}
