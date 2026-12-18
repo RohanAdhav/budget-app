@@ -1,4 +1,4 @@
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -12,6 +12,9 @@ import {
   getTotalIncome,
   getTotalSpent,
 } from "./src/utils/calculations";
+import BudgetDialog from "./src/components/BudgetDialog";
+import BudgetCard from "./src/components/BudgetCard";
+import useBudget from "./src/hooks/useBudget";
 import SearchBox from "./src/components/SearchBox";
 import { filterByTitle } from "./src/utils/search";
 import BalanceCard from "./src/components/BalanceCard";
@@ -45,7 +48,8 @@ export default function App() {
   const categoryTotals = getCategoryTotals(monthTransactions);
   const fontsReady = useAppFonts();
 
-  const [query,setQuery] = useState("");
+  const [query, setQuery] = useState("");
+  const budget = useBudget();
 
   useEffect(() => {
     if (fontsReady) SplashScreen.hideAsync();
@@ -61,7 +65,7 @@ export default function App() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
-          <ScreenHeader onExport={()=>exportTransactions(transactions)}/>
+          <ScreenHeader onExport={() => exportTransactions(transactions)} />
 
           <BalanceCard balance={getBalance(transactions)} />
 
@@ -76,12 +80,18 @@ export default function App() {
             spent={getTotalSpent(monthTransactions)}
           />
 
+          <BudgetCard
+            spent={getTotalSpent(monthTransactions)}
+            limit={budget.limit}
+            onPress={budget.open}
+          />
+
           <CategoryBreakdown totals={categoryTotals} />
 
-          <SearchBox value={query} onChangeText={setQuery}/>
+          <SearchBox value={query} onChangeText={setQuery} />
 
           <TransactionList
-            transactions={filterByTitle(monthTransactions,query)}
+            transactions={filterByTitle(monthTransactions, query)}
             onEdit={form.startEdit}
             onDelete={deleteConfirmation.ask}
             isSearching={query.trim() !== ""}
@@ -115,10 +125,21 @@ export default function App() {
       <ConfirmDialog
         visible={deleteConfirmation.pendingId !== null}
         title="Delete this entry?"
-        message={pendingTransaction ? `"${pendingTransaction?.title}" will be removed. This can't be undone.` : "Nothing to Delete"}
+        message={
+          pendingTransaction
+            ? `"${pendingTransaction?.title}" will be removed. This can't be undone.`
+            : "Nothing to Delete"
+        }
         confirmLabel="Delete"
         onConfirm={deleteConfirmation.confirm}
         onCancel={deleteConfirmation.cancel}
+      />
+      <BudgetDialog
+        visible={budget.isEditing}
+        value={budget.draft}
+        onChangeText={budget.setDraft}
+        onSave={budget.save}
+        onCancel={budget.close}
       />
       <StatusBar style="dark" />
     </View>
