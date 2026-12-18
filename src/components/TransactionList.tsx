@@ -10,12 +10,14 @@ interface Props {
   transactions: Transaction[];
   onEdit: (transaction: Transaction) => void;
   onDelete: (id: number) => void;
+  isSearching?: boolean;
 }
 
 export default function TransactionList({
   transactions,
   onEdit,
   onDelete,
+  isSearching = false,
 }: Props) {
   return (
     <View>
@@ -27,9 +29,13 @@ export default function TransactionList({
       </View>
       {transactions.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>Nothing here yet</Text>
+          <Text style={styles.emptyTitle}>
+            {isSearching ? "No Matches" : "Nothing here yet"}
+          </Text>
           <Text style={styles.emptyHint}>
-            Add your first expense or income with the button below.
+            {isSearching
+              ? "Try a different word. "
+              : "Add your first expense or income with the button below."}
           </Text>
         </View>
       ) : (

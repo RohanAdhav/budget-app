@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect,useState } from "react";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -12,6 +12,8 @@ import {
   getTotalIncome,
   getTotalSpent,
 } from "./src/utils/calculations";
+import SearchBox from "./src/components/SearchBox";
+import { filterByTitle } from "./src/utils/search";
 import BalanceCard from "./src/components/BalanceCard";
 import FloatingAddButton from "./src/components/FloatingAddButton";
 import ScreenHeader from "./src/components/ScreenHeader";
@@ -42,6 +44,8 @@ export default function App() {
   const monthTransactions = getTransactionsInMonth(transactions, month.month);
   const categoryTotals = getCategoryTotals(monthTransactions);
   const fontsReady = useAppFonts();
+
+  const [query,setQuery] = useState("");
 
   useEffect(() => {
     if (fontsReady) SplashScreen.hideAsync();
@@ -74,10 +78,13 @@ export default function App() {
 
           <CategoryBreakdown totals={categoryTotals} />
 
+          <SearchBox value={query} onChangeText={setQuery}/>
+
           <TransactionList
-            transactions={monthTransactions}
+            transactions={filterByTitle(monthTransactions,query)}
             onEdit={form.startEdit}
             onDelete={deleteConfirmation.ask}
+            isSearching={query.trim() !== ""}
           />
         </View>
       </ScrollView>
