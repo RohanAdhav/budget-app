@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/fonts";
 import { radius, spacing } from "../constants/theme";
@@ -12,9 +13,15 @@ interface Props {
 
 // "Where it went": the month's spending split by category, biggest first.
 // Each bar is that category's share of all spending in the month.
+// Only the biggest few are shown at first so this block never pushes the list off screen.
+const COLLAPSED_COUNT = 3;
+
 export default function CategoryBreakdown({ totals }: Props) {
+  const [showAll, setShowAll] = useState(false);
   if (totals.length === 0) return null;
   const spent = totals.reduce((sum, t) => sum + t.total, 0);
+  const hiddenCount = totals.length - COLLAPSED_COUNT;
+  const visible = showAll ? totals : totals.slice(0, COLLAPSED_COUNT);
   // Tiny shares would round to "0%"; show "<1%" instead of a misleading zero.
   const percentText = (total: number): string => {
     const percent = Math.round((total / spent) * 100);
@@ -25,7 +32,7 @@ export default function CategoryBreakdown({ totals }: Props) {
     <View style={styles.wrap}>
       <SectionTitle>Where it went</SectionTitle>
       <View style={styles.group}>
-        {totals.map(({ category, total }, index) => (
+        {visible.map(({ category, total }, index) => (
           <View key={category} style={[styles.row, index > 0 && styles.divider]}>
             <View style={styles.labels}>
               <View style={styles.nameRow}>
@@ -41,6 +48,17 @@ export default function CategoryBreakdown({ totals }: Props) {
             </View>
           </View>
         ))}
+        {hiddenCount > 0 && (
+          <Pressable
+            accessibilityRole="button"
+            style={[styles.row, styles.divider, styles.toggle]}
+            onPress={() => setShowAll((current) => !current)}
+          >
+            <Text style={styles.toggleText}>
+              {showAll ? "Show less" : `Show all ${totals.length} categories`}
+            </Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -59,7 +77,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   row: {
-    paddingVertical: 14,
+    paddingVertical: 11,
+  },
+  toggle: {
+    alignItems: "center",
+  },
+  toggleText: {
+    fontFamily: fonts.bold,
+    fontSize: 14,
+    color: colors.primary,
   },
   divider: {
     borderTopWidth: 1,
@@ -69,7 +95,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "baseline",
-    marginBottom: spacing.sm,
+    marginBottom: 6,
   },
   nameRow: {
     flexDirection: "row",

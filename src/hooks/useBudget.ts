@@ -26,11 +26,13 @@ export default function useBudget() {
 
   const close = () => setIsEditing(false);
 
-  const save = () => {
+  // Returns true when the limit was saved, false when the text was not a valid amount.
+  const save = (): boolean => {
     const parsed = parseAmount(draft);
-    if (parsed === null || parsed < 0) return;
+    if (parsed === null || parsed < 0) return false;
     setLimit(roundToCents(parsed));
     close();
+    return true;
   };
 
   return { limit, setDraft, isEditing, draft, open, close, save };

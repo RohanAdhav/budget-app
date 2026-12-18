@@ -1,42 +1,55 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/fonts";
 import { radius, spacing } from "../constants/theme";
 import type { Transaction } from "../types/transaction";
-import SectionTitle from "./SectionTitle";
 import TransactionItem from "./TransactionItem";
 
 interface Props {
   transactions: Transaction[];
   onEdit: (transaction: Transaction) => void;
   onDelete: (id: number) => void;
-  isSearching?: boolean;
+  // The text being searched for. When set and nothing matches, say so.
+  searchQuery?: string;
+  onClearSearch?: () => void;
 }
 
 export default function TransactionList({
   transactions,
   onEdit,
   onDelete,
-  isSearching = false,
+  searchQuery = "",
+  onClearSearch,
 }: Props) {
+  const isSearching = searchQuery.trim() !== "";
   return (
     <View>
-      <View style={styles.heading}>
-        <SectionTitle>Recent activity</SectionTitle>
-        {transactions.length > 0 && (
-          <Text style={styles.hint}>Tap a row to edit</Text>
-        )}
-      </View>
       {transactions.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>
-            {isSearching ? "No Matches" : "Nothing here yet"}
-          </Text>
-          <Text style={styles.emptyHint}>
-            {isSearching
-              ? "Try a different word. "
-              : "Add your first expense or income with the button below."}
-          </Text>
+          {isSearching ? (
+            <>
+              <Text style={styles.emptyTitle}>No results</Text>
+              <Text style={styles.emptyHint}>
+                {`Nothing in this month matches “${searchQuery.trim()}”.`}
+              </Text>
+              {onClearSearch && (
+                <Pressable
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  onPress={onClearSearch}
+                >
+                  <Text style={styles.clearLink}>Clear search</Text>
+                </Pressable>
+              )}
+            </>
+          ) : (
+            <>
+              <Text style={styles.emptyTitle}>Nothing here yet</Text>
+              <Text style={styles.emptyHint}>
+                Add your first expense or income with the button below.
+              </Text>
+            </>
+          )}
         </View>
       ) : (
         // One bordered group with hairlines, instead of a separate card per row.
@@ -58,17 +71,6 @@ export default function TransactionList({
 }
 
 const styles = StyleSheet.create({
-  heading: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    marginBottom: spacing.md,
-  },
-  hint: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    color: colors.muted,
-  },
   group: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -91,6 +93,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.text,
+  },
+  clearLink: {
+    fontFamily: fonts.bold,
+    fontSize: 14,
+    color: colors.primary,
+    marginTop: spacing.md,
   },
   emptyHint: {
     fontFamily: fonts.regular,

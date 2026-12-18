@@ -6,6 +6,7 @@ describe("getBudgetStatus", () => {
       remaining: 750,
       percentUsed: 25,
       isOver: false,
+      isNear: false,
     });
   });
 
@@ -14,6 +15,7 @@ describe("getBudgetStatus", () => {
       remaining: -200,
       percentUsed: 100,
       isOver: true,
+      isNear: false,
     });
   });
 
@@ -22,10 +24,20 @@ describe("getBudgetStatus", () => {
       remaining: 0,
       percentUsed: 100,
       isOver: false,
+      isNear: true,
     });
   });
 
   it("shows 0% when no limit is set", () => {
     expect(getBudgetStatus(500, 0).percentUsed).toBe(0);
+  });
+
+  it("warns from 80% but not below it", () => {
+    expect(getBudgetStatus(799, 1000).isNear).toBe(false);
+    expect(getBudgetStatus(800, 1000).isNear).toBe(true);
+  });
+
+  it("never warns when there is no limit", () => {
+    expect(getBudgetStatus(500, 0).isNear).toBe(false);
   });
 });

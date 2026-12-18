@@ -25,6 +25,7 @@ export default function MonthSwitcher({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Previous month"
+          hitSlop={4}
           style={styles.button}
           onPress={onPrevious}
         >
@@ -34,6 +35,7 @@ export default function MonthSwitcher({
           accessibilityRole="button"
           accessibilityLabel="Next month"
           disabled={!canGoNext}
+          hitSlop={4}
           style={[styles.button, !canGoNext && styles.disabled]}
           onPress={onNext}
         >
@@ -49,7 +51,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: spacing.md,
+    paddingVertical: spacing.md,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.md,
   },
   label: {
     fontFamily: fonts.extraBold,
@@ -62,14 +66,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   button: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.rule,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.bg,
   },
   disabled: {
     opacity: 0.35,

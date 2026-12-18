@@ -1,26 +1,28 @@
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/fonts";
-import { radius, spacing } from "../constants/theme";
+import { spacing } from "../constants/theme";
 import { money } from "../utils/money";
 
 interface Props {
   label: string;
   amount: number;
   color: string;
+  // Draws a hairline on the left, to separate it from the column before it.
+  divided?: boolean;
 }
 
-// Flat tile with a thin colored bar on its left edge: no shadow, no icon.
-export default function StatCard({ label, amount, color }: Props) {
+// One column of the month totals: a small colored dot, the label, the amount.
+export default function StatCard({ label, amount, color, divided = false }: Props) {
   return (
-    <View style={styles.stat}>
-      <View style={[styles.bar, { backgroundColor: color }]} />
-      <View style={styles.texts}>
+    <View style={[styles.stat, divided && styles.divided]}>
+      <View style={styles.labelRow}>
+        <View style={[styles.dot, { backgroundColor: color }]} />
         <Text style={styles.label}>{label}</Text>
-        <Text style={styles.value} numberOfLines={1}>
-          {money(amount)}
-        </Text>
       </View>
+      <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
+        {money(amount)}
+      </Text>
     </View>
   );
 }
@@ -29,21 +31,21 @@ const styles = StyleSheet.create({
   stat: {
     flex: 1,
     minWidth: 0,
+    padding: spacing.lg,
+  },
+  divided: {
+    borderLeftWidth: 1,
+    borderLeftColor: colors.rule,
+  },
+  labelRow: {
     flexDirection: "row",
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.rule,
-    overflow: "hidden",
+    alignItems: "center",
+    gap: 6,
   },
-  bar: {
-    width: 4,
-  },
-  texts: {
-    flex: 1,
-    minWidth: 0,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   label: {
     fontFamily: fonts.semiBold,
@@ -54,7 +56,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 18,
     color: colors.text,
-    marginTop: 2,
+    marginTop: 4,
     fontVariant: ["tabular-nums"],
   },
 });

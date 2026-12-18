@@ -1,7 +1,13 @@
-import { useEffect, useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { ScrollView, StyleSheet, View } from "react-native";
+import {
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { colors } from "./src/constants/colors";
 import useAppFonts from "./src/hooks/useAppFonts";
 import useTransactions from "./src/hooks/useTransactions";
@@ -15,15 +21,21 @@ import {
 import BudgetDialog from "./src/components/BudgetDialog";
 import BudgetCard from "./src/components/BudgetCard";
 import useBudget from "./src/hooks/useBudget";
-import SearchBox from "./src/components/SearchBox";
-import { filterByTitle } from "./src/utils/search";
 import BalanceCard from "./src/components/BalanceCard";
 import FloatingAddButton from "./src/components/FloatingAddButton";
 import ScreenHeader from "./src/components/ScreenHeader";
 import TransactionForm from "./src/components/TransactionForm";
 import TransactionList from "./src/components/TransactionList";
-import useDeleteConfirmation from "./src/hooks/useDeleteConfirmation";
-import ConfirmDialog from "./src/components/ConfirmDialog";
+import ActivityHeader from "./src/components/ActivityHeader";
+import { filterByTitle } from "./src/utils/search";
+import MonthPanel from "./src/components/MonthPanel";
+import Toast from "./src/components/Toast";
+import useToast from "./src/hooks/useToast";
+import {
+  successFeedback,
+  tapFeedback,
+  warningFeedback,
+} from "./src/utils/haptics";
 import MonthSwitcher from "./src/components/MonthSwitcher";
 import CategoryBreakdown from "./src/components/CategoryBreakdown";
 import MonthTotals from "./src/components/MonthTotals";
@@ -34,67 +46,156 @@ import { exportTransactions } from "./src/services/exportTransactions";
 // Keep the splash screen up until the fonts are ready, so text never flashes in a fallback font.
 SplashScreen.preventAutoHideAsync();
 
+// Space above the first element inside the scroll view (also used to scroll to the search).
+const CONTENT_TOP_PADDING = 48;
+
 // Composes the screen. Data lives in hooks, display lives in components.
 export default function App() {
-  const { transactions, deleteTransaction, addTransaction, updateTransaction } =
-    useTransactions();
+  const {
+    transactions,
+    deleteTransaction,
+    restoreTransaction,
+    addTransaction,
+    updateTransaction,
+  } = useTransactions();
   const form = useTransactionForm({ addTransaction, updateTransaction });
-  const deleteConfirmation = useDeleteConfirmation(deleteTransaction);
-  const pendingTransaction = transactions.find(
-    (t) => t.id === deleteConfirmation.pendingId,
-  );
+  const toast = useToast();
   const month = useMonth();
   const monthTransactions = getTransactionsInMonth(transactions, month.month);
   const categoryTotals = getCategoryTotals(monthTransactions);
   const fontsReady = useAppFonts();
 
-  const [query, setQuery] = useState("");
   const budget = useBudget();
+  const [query, setQuery] = useState("");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { height: windowHeight } = useWindowDimensions();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  // Measured at the moment the search opens: a position saved earlier can be stale if
+  // the content above has grown since (for example the expanded categories).
+  const contentRef = useRef<ComponentRef<typeof View>>(null);
+  const activityRef = useRef<ComponentRef<typeof View>>(null);
 
   useEffect(() => {
     if (fontsReady) SplashScreen.hideAsync();
   }, [fontsReady]);
+
+  // When the search opens, scroll its field to the top of the screen so the keyboard
+  // covers empty space instead of the results. The short delay lets the extra room
+  // (see contentContainerStyle) be laid out first, otherwise the scroll gets clamped.
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const timer = setTimeout(() => {
+      const header = activityRef.current;
+      const content = contentRef.current;
+      if (!header || !content) return;
+      header.measureLayout(content, (_x, y) => {
+        scrollRef.current?.scrollTo({
+          y: y + CONTENT_TOP_PADDING - 12,
+          animated: true,
+        });
+      });
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [isSearchOpen]);
+
+  const closeSearch = () => {
+    setQuery("");
+    setIsSearchOpen(false);
+  };
+
+  const handleExport = async () => {
+    try {
+      const shared = await exportTransactions(transactions);
+      if (!shared) toast.show("Sharing isn't available on this device");
+    } catch {
+      toast.show("Couldn't export. Please try again.");
+    }
+  };
+
+  // No confirm dialog: remove straight away and offer Undo, which is faster and just as safe.
+  const handleDelete = (id: number) => {
+    const removed = transactions.find((t) => t.id === id);
+    if (!removed) return;
+    deleteTransaction(id);
+    warningFeedback();
+    toast.show(`"${removed.title}" removed`, {
+      label: "Undo",
+      onPress: () => restoreTransaction(removed),
+    });
+  };
+
+  const handleSubmit = () => {
+    if (!form.canSubmit) return;
+    const wasEditing = form.isEditing;
+    form.submit();
+    successFeedback();
+    toast.show(wasEditing ? "Entry updated" : "Entry added");
+  };
+
+  const handleSaveBudget = () => {
+    if (budget.save()) {
+      successFeedback();
+      toast.show("Budget saved");
+    }
+  };
 
   if (!fontsReady) return null;
 
   return (
     <View style={styles.root}>
       <ScrollView
+        ref={scrollRef}
         style={styles.screen}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[
+          styles.container,
+          // Extra room so the list can scroll up under the search field even with few results.
+          isSearchOpen && monthTransactions.length > 0 && { paddingBottom: windowHeight },
+        ]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
-        <View style={styles.content}>
-          <ScreenHeader onExport={() => exportTransactions(transactions)} />
+        <View ref={contentRef} style={styles.content}>
+          <ScreenHeader onExport={handleExport} />
 
           <BalanceCard balance={getBalance(transactions)} />
 
-          <MonthSwitcher
-            month={month.month}
-            canGoNext={month.canGoNext}
-            onPrevious={month.previous}
-            onNext={month.next}
-          />
-          <MonthTotals
-            income={getTotalIncome(monthTransactions)}
-            spent={getTotalSpent(monthTransactions)}
-          />
-
-          <BudgetCard
-            spent={getTotalSpent(monthTransactions)}
-            limit={budget.limit}
-            onPress={budget.open}
-          />
+          <MonthPanel>
+            <MonthSwitcher
+              month={month.month}
+              canGoNext={month.canGoNext}
+              onPrevious={month.previous}
+              onNext={month.next}
+            />
+            <MonthTotals
+              income={getTotalIncome(monthTransactions)}
+              spent={getTotalSpent(monthTransactions)}
+            />
+            <BudgetCard
+              spent={getTotalSpent(monthTransactions)}
+              limit={budget.limit}
+              onPress={budget.open}
+            />
+          </MonthPanel>
 
           <CategoryBreakdown totals={categoryTotals} />
 
-          <SearchBox value={query} onChangeText={setQuery} />
-
+          <View ref={activityRef}>
+            <ActivityHeader
+              query={query}
+              onQueryChange={setQuery}
+              canSearch={monthTransactions.length > 0}
+              isOpen={isSearchOpen}
+              onOpen={() => setIsSearchOpen(true)}
+              onClose={closeSearch}
+            />
+          </View>
           <TransactionList
             transactions={filterByTitle(monthTransactions, query)}
             onEdit={form.startEdit}
-            onDelete={deleteConfirmation.ask}
-            isSearching={query.trim() !== ""}
+            onDelete={handleDelete}
+            searchQuery={query}
+            onClearSearch={() => setQuery("")}
           />
         </View>
       </ScrollView>
@@ -102,6 +203,7 @@ export default function App() {
       <FloatingAddButton
         onPress={() => {
           // New entries are dated today, so show the current month.
+          tapFeedback();
           month.goToCurrent();
           form.open();
         }}
@@ -120,27 +222,16 @@ export default function App() {
         onCategoryChange={form.setCategory}
         isEditing={form.isEditing}
         canSubmit={form.canSubmit}
-        onSubmit={form.submit}
-      />
-      <ConfirmDialog
-        visible={deleteConfirmation.pendingId !== null}
-        title="Delete this entry?"
-        message={
-          pendingTransaction
-            ? `"${pendingTransaction?.title}" will be removed. This can't be undone.`
-            : "Nothing to Delete"
-        }
-        confirmLabel="Delete"
-        onConfirm={deleteConfirmation.confirm}
-        onCancel={deleteConfirmation.cancel}
+        onSubmit={handleSubmit}
       />
       <BudgetDialog
         visible={budget.isEditing}
         value={budget.draft}
         onChangeText={budget.setDraft}
-        onSave={budget.save}
+        onSave={handleSaveBudget}
         onCancel={budget.close}
       />
+      <Toast toast={toast.toast} onDismiss={toast.hide} />
       <StatusBar style="dark" />
     </View>
   );
@@ -157,7 +248,7 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     alignItems: "center",
-    paddingTop: 48,
+    paddingTop: CONTENT_TOP_PADDING,
     // Extra room at the bottom so the floating button never covers the last row.
     paddingBottom: 128,
     paddingHorizontal: 20,

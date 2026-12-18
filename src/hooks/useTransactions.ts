@@ -47,9 +47,18 @@ export default function useTransactions() {
     );
   };
 
+  // Puts a removed entry back (the Undo after a delete). Ids are creation times,
+  // so sorting by id restores the original order.
+  const restoreTransaction = (transaction: Transaction) => {
+    setTransactions((current) =>
+      [...current, transaction].sort((a, b) => a.id - b.id),
+    );
+  };
+
   return {
     transactions,
     deleteTransaction,
+    restoreTransaction,
     addTransaction,
     updateTransaction,
   };

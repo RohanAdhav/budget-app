@@ -10,5 +10,6 @@ export const colors = {
   onPrimary: "#FFFFFF",
   income: "#0B8A6F",
   expense: "#D8452F",
+  warning: "#9A6700", // amber: close to the budget limit
   track: "#E8EDEA", // background of the type switch
 };

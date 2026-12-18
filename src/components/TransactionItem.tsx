@@ -45,7 +45,7 @@ export default function TransactionItem({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Delete ${transaction.title}`}
-        hitSlop={6}
+        hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
         style={styles.deleteButton}
         onPress={() => onDelete(transaction.id)}
       >
@@ -93,12 +93,13 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   deleteButton: {
+    minHeight: 44,
+    justifyContent: "center",
     paddingLeft: spacing.md,
-    paddingVertical: spacing.sm,
   },
   deleteText: {
     fontFamily: fonts.semiBold,
-    fontSize: 12,
+    fontSize: 13,
     color: colors.muted,
   },
 });
